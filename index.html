@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="DLD Lab 3D" />
   <meta name="author" content="MD Tanvir Ahmmed, Department of Computer Science and Engineering (CSE), Bangladesh University of Business and Technology (BUBT)" />
-  <meta name="description" content="Production-grade 3D Digital Logic Design (DLD) Laboratory Simulator modeled after the ISET Model 800A Logic Gate Trainer Kit with 34 datasheet-accurate 74xx ICs, 53 interactive lab experiments, auto truth-table verifier, Boolean evaluator, and K-Map solver. Created, Developed and Maintained by MD Tanvir Ahmmed, Department of CSE, BUBT." />
+  <meta name="description" content="Production-grade 3D Digital Logic Design (DLD) Laboratory Simulator modeled after the ISET Model 800A Logic Gate Trainer Kit with 34 datasheet-accurate 74xx ICs, 58 interactive lab experiments, auto truth-table verifier, Boolean evaluator, and K-Map solver. Created, Developed and Maintained by MD Tanvir Ahmmed, Department of CSE, BUBT." />
   <title>DLD Lab Simulator 3D - ISET Model 800A Digital Logic Laboratory</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
@@ -32,9 +32,7 @@
   <header class="bg-[#0f172a] border-b border-slate-800 px-2.5 sm:px-3.5 py-1.5 sm:py-0 sm:min-h-[54px] flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-2 gap-y-1.5 z-30 shrink-0 safe-top safe-x">
     <!-- Brand -->
     <div class="flex items-center gap-2 min-w-0">
-      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-600 to-indigo-700 border border-blue-400/30 flex items-center justify-center shrink-0 shadow-md">
-        <i data-lucide="cpu" class="w-[18px] h-[18px] text-white"></i>
-      </div>
+      <img src="./icons/icon.svg" alt="DLD Lab Simulator 3D Logo" class="w-8 h-8 rounded-lg shrink-0 shadow-md" />
       <div class="min-w-0">
         <div class="flex items-center gap-1.5">
           <h1 class="text-sm sm:text-[15px] font-bold tracking-tight text-white truncate">DLD Lab Simulator</h1>
@@ -103,15 +101,21 @@
       </div>
 
       <!-- Experiments Browser Button -->
-      <button id="btn-open-experiments" title="Browse 53 DLD Lab Experiments (L)" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-200 whitespace-nowrap transition shrink-0">
+      <button id="btn-open-experiments" title="Browse 58 DLD Lab Experiments (L)" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-200 whitespace-nowrap transition shrink-0">
         <i data-lucide="flask-conical" class="w-3.5 h-3.5 text-emerald-400"></i>
-        <span class="hidden sm:inline">Labs (53)</span>
+        <span class="hidden sm:inline">Labs (58)</span>
       </button>
 
       <!-- Logic Tools Button -->
-      <button id="btn-open-tools" title="Boolean Evaluator, K-Map Solver & IC Datasheets (T)" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/40 text-blue-200 whitespace-nowrap transition shrink-0">
+      <button id="btn-open-tools" title="Boolean Evaluator, K-Map Solver, Number Base & IC Datasheets (T)" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/40 text-blue-200 whitespace-nowrap transition shrink-0">
         <i data-lucide="calculator" class="w-3.5 h-3.5 text-blue-400"></i>
-        <span class="hidden md:inline">Logic Tools</span>
+        <span class="hidden md:inline">Tools</span>
+      </button>
+
+      <!-- Live Timing Waveform Button -->
+      <button id="btn-open-waveform" title="Live Digital Timing Diagram / Waveform Analyzer (O)" class="flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-xs font-semibold bg-purple-600/20 hover:bg-purple-600/30 border border-purple-500/40 text-purple-200 whitespace-nowrap transition shrink-0">
+        <i data-lucide="activity" class="w-3.5 h-3.5 text-purple-400"></i>
+        <span class="hidden xl:inline">Waveform</span>
       </button>
 
       <!-- Clear Wires -->
@@ -412,8 +416,8 @@
       <div class="px-4 py-3 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-900/90">
         <div class="flex items-center gap-2">
           <i data-lucide="flask-conical" class="w-4 h-4 text-emerald-400"></i>
-          <h3 class="text-sm sm:text-base font-bold text-white">DLD Laboratory Experiments (53)</h3>
-          <span id="exp-progress-badge" class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">0/52 Verified</span>
+          <h3 class="text-sm sm:text-base font-bold text-white">DLD Laboratory Experiments (58)</h3>
+          <span id="exp-progress-badge" class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">0/57 Verified</span>
         </div>
         <button id="close-experiments" class="p-1 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
@@ -441,7 +445,8 @@
       <div class="px-4 pt-2.5 pb-2 border-b border-slate-800 flex gap-1.5 bg-slate-900/50">
         <button data-tool-tab="boolean" class="tool-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white">Boolean & Truth Table</button>
         <button data-tool-tab="kmap" class="tool-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800">K-Map Solver</button>
-        <button data-tool-tab="datasheet" class="tool-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800">IC Datasheet Explorer</button>
+        <button data-tool-tab="numbase" class="tool-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800">Number Base & Codes</button>
+        <button data-tool-tab="datasheet" class="tool-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800">IC Datasheets</button>
       </div>
       <div id="tools-body" class="flex-1 overflow-y-auto p-4"></div>
     </div>
@@ -489,6 +494,30 @@
     </div>
   </div>
 
+  <!-- MODAL: LIVE DIGITAL TIMING WAVEFORM ANALYZER -->
+  <div id="modal-waveform" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-2.5 sm:p-4">
+    <div class="bg-[#0f1623] border border-slate-700 rounded-2xl max-w-4xl w-full shadow-2xl flex flex-col max-h-[90dvh] overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-900/90">
+        <div class="flex items-center gap-2">
+          <i data-lucide="activity" class="w-4 h-4 text-purple-400"></i>
+          <h3 class="text-sm sm:text-base font-bold text-white">Live Logic Analyzer & Timing Diagram</h3>
+        </div>
+        <button id="close-waveform" class="p-1 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-3.5 space-y-3 overflow-y-auto">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <p class="text-xs text-slate-400">Records live digital square-wave traces of Clock Pulses, SW0-SW3, and LED0-LED3 across the last 28 transitions.</p>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="wf-step-pos" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold">Step +CLK</button>
+            <button id="wf-step-neg" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold">Step -CLK</button>
+            <button id="wf-clear" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold">Clear Trace</button>
+          </div>
+        </div>
+        <div id="waveform-svg-container" class="overflow-x-auto"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: HELP / QUICK GUIDE & ABOUT -->
   <div id="modal-help" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-xl w-full p-4 sm:p-5 shadow-2xl space-y-4 max-h-[90dvh] overflow-y-auto">
@@ -505,8 +534,8 @@
           <p>Flip the <span class="text-emerald-400 font-mono">POWER</span> switch (bottom-left), insert any of the 34 datasheet-accurate 74xx ICs into Sockets S1-S7, wire <span class="text-red-400 font-mono">VCC</span> and <span class="text-slate-200 font-mono">GND</span> (or use Auto-Wire in IC Pinout), and test with 8 Data Switches, Pulse switches, or the Auto-Clock generator.</p>
         </div>
         <div class="bg-slate-950/70 border border-slate-800 rounded-lg p-3">
-          <p class="font-semibold text-white mb-1">2. 53 Verified Lab Experiments & Auto-Verification</p>
-          <p>Open <strong>Labs (53)</strong> to load complete experiments covering Basic/Universal Gates, SR/D/T Latches, D/JK/T/Master-Slave Flip-Flops, Conversions, MUX/DEMUX, Decoders, Encoders, Adders/Subtractors, ALU, Counters, Shift Registers, Parity, and Code Converters. Use <strong>Run Auto-Verify</strong> in the Lab Guide to test expected vs actual truth tables.</p>
+          <p class="font-semibold text-white mb-1">2. 58 Verified Lab Experiments & Auto-Verification</p>
+          <p>Open <strong>Labs (58)</strong> to load complete experiments covering Basic/Universal Gates, SR/D/T Latches, D/JK/T/Master-Slave Flip-Flops, Conversions, MUX/DEMUX, Decoders, Encoders, Adders/Subtractors, ALU, Counters, Shift Registers, Parity, and Code Converters. Use <strong>Run Auto-Verify</strong> in the Lab Guide to test expected vs actual truth tables.</p>
         </div>
         <div class="bg-slate-950/70 border border-slate-800 rounded-lg p-3">
           <p class="font-semibold text-white mb-1">3. Wiring & Logic Tools (Desktop & Android Touch)</p>
@@ -516,7 +545,7 @@
         </div>
         <div class="bg-slate-950/70 border border-slate-800 rounded-lg p-3">
           <p class="font-semibold text-white mb-1">4. Keyboard Shortcuts (Desktop)</p>
-          <p class="font-mono text-[11px] text-slate-400">W = Wire | X = Cut | 3 = 3D/2D | L = Labs | T = Logic Tools | Space = Clock | Esc = Cancel | Del = Delete Wire | Ctrl+Z / Ctrl+Y = Undo/Redo</p>
+          <p class="font-mono text-[11px] text-slate-400">W = Wire | X = Cut | 3 = 3D/2D | L = Labs | T = Logic Tools | O = Waveform | Space = Clock | Esc = Cancel | Del = Delete Wire | Ctrl+Z / Ctrl+Y = Undo/Redo</p>
         </div>
       </div>
       <div class="bg-blue-950/40 border border-blue-500/30 rounded-lg p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">

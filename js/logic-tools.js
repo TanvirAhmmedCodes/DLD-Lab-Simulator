@@ -473,10 +473,96 @@
     });
   }
 
+  // =========================================================================
+  // 5. NUMBER SYSTEM & CODE CONVERTER (DEC / BIN / OCT / HEX / GRAY / BCD)
+  // =========================================================================
+  function convertNumberSystem(rawInput, fromBase) {
+    const clean = String(rawInput || '').trim().toUpperCase().replace(/^0[BXO]/, '').replace(/\s+/g, '');
+    if (!clean) throw new Error('Enter a value to convert');
+    const validators = { 2: /^[01]+$/, 8: /^[0-7]+$/, 10: /^[0-9]+$/, 16: /^[0-9A-F]+$/ };
+    if (!validators[fromBase] || !validators[fromBase].test(clean)) {
+      throw new Error(`Invalid base-${fromBase} number "${rawInput}"`);
+    }
+    const dec = parseInt(clean, fromBase);
+    if (!Number.isFinite(dec) || dec > 65535) throw new Error('Value must be between 0 and 65535');
+
+    const bin = dec.toString(2);
+    const bin8 = (dec & 0xFF).toString(2).padStart(8, '0');
+    const grayNum = dec ^ (dec >> 1);
+    const gray = grayNum.toString(2).padStart(bin.length, '0');
+    const signed8 = (dec & 0x80) ? ((dec & 0xFF) - 256) : (dec & 0xFF);
+    const bcd = String(dec).split('').map(d => parseInt(d, 10).toString(2).padStart(4, '0')).join(' ');
+    const onesComp8 = ((~dec) & 0xFF).toString(2).padStart(8, '0');
+    const twosComp8 = (((~dec) + 1) & 0xFF).toString(2).padStart(8, '0');
+
+    return {
+      dec,
+      bin,
+      bin8,
+      oct: dec.toString(8),
+      hex: dec.toString(16).toUpperCase(),
+      gray,
+      bcd,
+      signed8,
+      onesComp8,
+      twosComp8
+    };
+  }
+
+  // =========================================================================
+  // 6. DIGITAL TIMING WAVEFORM SVG RENDERER
+  // history: array of { clkPos, clkNeg, sw: [8], led: [8] }
+  // =========================================================================
+  function renderWaveformSvg(history, channels) {
+    const stepW = 24;
+    const labelW = 64;
+    const rowH = 30;
+    const padY = 10;
+    const samples = Math.max(history.length, 16);
+    const width = labelW + samples * stepW + 16;
+    const height = padY * 2 + channels.length * rowH;
+
+    let gridLines = '';
+    for (let i = 0; i <= samples; i++) {
+      const x = labelW + i * stepW;
+      gridLines += `<line x1="${x}" y1="${padY}" x2="${x}" y2="${height - padY}" stroke="#1e293b" stroke-width="1" stroke-dasharray="2 3"/>`;
+    }
+
+    let rowsSvg = '';
+    channels.forEach((ch, rIdx) => {
+      const yTop = padY + rIdx * rowH + 6;
+      const yBot = padY + rIdx * rowH + rowH - 6;
+      const yMid = padY + rIdx * rowH + rowH / 2 + 4;
+
+      rowsSvg += `<text x="${labelW - 8}" y="${yMid}" text-anchor="end" fill="${ch.color}" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700">${ch.label}</text>`;
+      if (history.length === 0) return;
+
+      let d = '';
+      for (let i = 0; i < history.length; i++) {
+        const val = ch.get(history[i]) ? 1 : 0;
+        const x1 = labelW + i * stepW;
+        const x2 = x1 + stepW;
+        const y = val ? yTop : yBot;
+        if (i === 0) {
+          d += `M ${x1} ${y} L ${x2} ${y}`;
+        } else {
+          const prevVal = ch.get(history[i - 1]) ? 1 : 0;
+          if (prevVal !== val) d += ` L ${x1} ${y}`;
+          d += ` L ${x2} ${y}`;
+        }
+      }
+      rowsSvg += `<path d="${d}" fill="none" stroke="${ch.color}" stroke-width="2" stroke-linejoin="miter"/>`;
+    });
+
+    return `<svg viewBox="0 0 ${width} ${height}" class="w-full h-auto block bg-[#070b12] rounded-xl border border-slate-800">${gridLines}${rowsSvg}</svg>`;
+  }
+
   DLD.LogicTools = {
     analyzeBooleanExpression,
     solveKMap,
     verifyExperimentCircuit,
-    exportBoardScreenshot
+    exportBoardScreenshot,
+    convertNumberSystem,
+    renderWaveformSvg
   };
 })(typeof window !== 'undefined' ? (window.DLDLab = window.DLDLab || {}) : (globalThis.DLDLab = globalThis.DLDLab || {}));

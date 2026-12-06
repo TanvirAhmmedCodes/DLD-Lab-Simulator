@@ -55,6 +55,9 @@
   let kmapVars = 3;
   let kmapCells = [0, 1, 1, 0, 1, 0, 0, 1];
   let datasheetSelectedIc = '7474';
+  let waveformHistory = [];
+  let numBaseValue = '42';
+  let numBaseRadix = 10;
 
   const STORAGE_VERIFIED_KEY = 'dld_verified_exps_v2';
   const STORAGE_PROJECTS_KEY = 'dld_saved_projects_v2';
@@ -863,6 +866,7 @@
         <div class="flex gap-2">
           <button data-autowire-all class="flex-1 py-1.5 px-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold transition">Auto-Wire All Power</button>
           <button data-reset-seq class="py-1.5 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-semibold transition">Reset FFs</button>
+          <button data-reset-sw class="py-1.5 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-semibold transition">Zero SW</button>
         </div>
       </div>
 
@@ -922,6 +926,9 @@
     });
     root.querySelectorAll('[data-reset-seq]').forEach(btn => {
       btn.addEventListener('click', resetSequentialMemory);
+    });
+    root.querySelectorAll('[data-reset-sw]').forEach(btn => {
+      btn.addEventListener('click', () => { state.switches = [0,0,0,0,0,0,0,0]; updateAll(); showToast('All 8 Data Switches reset to 0', 'info'); });
     });
     root.querySelectorAll('[data-select-socket]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -1208,6 +1215,73 @@
           renderLogicTools();
         });
       });
+    } else if (currentToolTab === 'numbase') {
+      body.innerHTML = `
+        <div class="space-y-3">
+          <div class="flex flex-col sm:flex-row gap-2">
+            <select id="nb-radix" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs font-semibold text-white">
+              <option value="10" ${numBaseRadix === 10 ? 'selected' : ''}>Decimal (Base 10)</option>
+              <option value="2" ${numBaseRadix === 2 ? 'selected' : ''}>Binary (Base 2)</option>
+              <option value="8" ${numBaseRadix === 8 ? 'selected' : ''}>Octal (Base 8)</option>
+              <option value="16" ${numBaseRadix === 16 ? 'selected' : ''}>Hexadecimal (Base 16)</option>
+            </select>
+            <input id="nb-input" type="text" value="${escapeHtml(numBaseValue)}" placeholder="Enter number..." class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 font-mono text-xs text-white focus:outline-none focus:border-blue-500" />
+            <button id="nb-convert" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white shrink-0">Convert</button>
+          </div>
+          <div id="nb-output"></div>
+        </div>
+      `;
+      const runConv = () => {
+        numBaseValue = body.querySelector('#nb-input').value;
+        numBaseRadix = parseInt(body.querySelector('#nb-radix').value, 10);
+        const out = body.querySelector('#nb-output');
+        try {
+          const r = LogicTools.convertNumberSystem(numBaseValue, numBaseRadix);
+          out.innerHTML = `
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2.5">
+                <div class="text-[10px] uppercase text-slate-400 font-bold">Decimal (Unsigned / 8-bit Signed)</div>
+                <div class="font-mono text-sm text-white mt-0.5">${r.dec} <span class="text-xs text-slate-400">(signed8: ${r.signed8})</span></div>
+              </div>
+              <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2.5">
+                <div class="text-[10px] uppercase text-emerald-400 font-bold">Binary (8-Bit)</div>
+                <div class="font-mono text-sm text-emerald-300 mt-0.5">${r.bin8}</div>
+              </div>
+              <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2.5">
+                <div class="text-[10px] uppercase text-blue-400 font-bold">Hexadecimal / Octal</div>
+                <div class="font-mono text-sm text-blue-200 mt-0.5">0x${r.hex} &nbsp;|&nbsp; 0o${r.oct}</div>
+              </div>
+              <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2.5">
+                <div class="text-[10px] uppercase text-purple-400 font-bold">Gray Code</div>
+                <div class="font-mono text-sm text-purple-300 mt-0.5">${r.gray}</div>
+              </div>
+              <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2.5">
+                <div class="text-[10px] uppercase text-amber-400 font-bold">8421 BCD</div>
+                <div class="font-mono text-xs text-amber-300 mt-0.5">${r.bcd}</div>
+              </div>
+              <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2.5">
+                <div class="text-[10px] uppercase text-cyan-400 font-bold">8-Bit 1s / 2s Complement</div>
+                <div class="font-mono text-[11px] text-cyan-200 mt-0.5">1s: ${r.onesComp8}<br/>2s: ${r.twosComp8}</div>
+              </div>
+            </div>
+            <div class="mt-3 flex justify-end">
+              <button id="nb-load-sw" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">Load 8-Bit Binary onto SW0-SW7</button>
+            </div>
+          `;
+          out.querySelector('#nb-load-sw').addEventListener('click', () => {
+            for (let i = 0; i < 8; i++) state.switches[i] = (r.dec >> i) & 1;
+            updateAll();
+            document.getElementById('modal-tools').classList.add('hidden');
+            showToast(`Loaded ${r.dec} (${r.bin8}) onto Data Switches SW0-SW7`, 'success');
+          });
+        } catch (err) {
+          out.innerHTML = `<div class="p-3 rounded-xl bg-red-950/50 border border-red-500/40 text-xs text-red-200">${escapeHtml(err.message)}</div>`;
+        }
+      };
+      body.querySelector('#nb-convert').addEventListener('click', runConv);
+      body.querySelector('#nb-radix').addEventListener('change', runConv);
+      body.querySelector('#nb-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') runConv(); });
+      runConv();
     } else if (currentToolTab === 'datasheet') {
       const ic = IC_LIBRARY[datasheetSelectedIc] || IC_LIBRARY['7400'];
       body.innerHTML = `
@@ -1650,6 +1724,35 @@
     updateStatusStrip();
     updateUndoButtons();
     updateWireActionBar();
+    recordWaveformSample();
+  }
+
+  function recordWaveformSample() {
+    waveformHistory.push({
+      clkPos: state.pulsePos,
+      clkNeg: state.pulseNeg,
+      sw: [...state.switches],
+      led: [...simResult.ledStates]
+    });
+    if (waveformHistory.length > 28) waveformHistory.shift();
+    const wfModal = document.getElementById('modal-waveform');
+    if (wfModal && !wfModal.classList.contains('hidden')) renderWaveformModal();
+  }
+
+  function renderWaveformModal() {
+    const box = document.getElementById('waveform-svg-container');
+    if (!box) return;
+    const channels = [
+      { label: '+CLK', color: '#c084fc', get: s => s.clkPos },
+      { label: '-CLK', color: '#a78bfa', get: s => s.clkNeg },
+      { label: 'SW0',  color: '#facc15', get: s => s.sw[0] },
+      { label: 'SW1',  color: '#38bdf8', get: s => s.sw[1] },
+      { label: 'LED0', color: '#22c55e', get: s => s.led[0] },
+      { label: 'LED1', color: '#4ade80', get: s => s.led[1] },
+      { label: 'LED2', color: '#fb923c', get: s => s.led[2] },
+      { label: 'LED3', color: '#f87171', get: s => s.led[3] }
+    ];
+    box.innerHTML = LogicTools.renderWaveformSvg(waveformHistory, channels);
   }
 
   function loadPreset(expId) {
@@ -1670,6 +1773,7 @@
     state.wires = cfg.wires.map(w => ({ id: 'W_' + (nextWireUid++), ...w }));
     state.selectedWireId = null;
     lastVerifyResult = null;
+    waveformHistory = [];
     const firstSocket = SOCKET_DEFS.find(s => state.sockets[s.id]);
     state.selectedSocketId = firstSocket ? firstSocket.id : null;
     currentRightTab = 'guide';
@@ -1775,6 +1879,17 @@
         renderLogicTools();
       });
     });
+
+    // Waveform Modal
+    const modalWf = document.getElementById('modal-waveform');
+    document.getElementById('btn-open-waveform').addEventListener('click', () => {
+      renderWaveformModal();
+      modalWf.classList.remove('hidden');
+    });
+    document.getElementById('close-waveform').addEventListener('click', () => modalWf.classList.add('hidden'));
+    document.getElementById('wf-step-pos').addEventListener('click', () => triggerPulse('pos'));
+    document.getElementById('wf-step-neg').addEventListener('click', () => triggerPulse('neg'));
+    document.getElementById('wf-clear').addEventListener('click', () => { waveformHistory = []; renderWaveformModal(); });
 
     // Mode, Undo/Redo, Clear, View, Glow, Sound
     document.getElementById('btn-mode-wire').addEventListener('click', () => setMode('wire'));
@@ -1886,7 +2001,7 @@
         state.selectedWireId = null;
         renderBoardWires();
         updateWireActionBar();
-        ['modal-experiments', 'modal-tools', 'modal-saveload', 'modal-help'].forEach(id => {
+        ['modal-experiments', 'modal-tools', 'modal-waveform', 'modal-saveload', 'modal-help'].forEach(id => {
           document.getElementById(id)?.classList.add('hidden');
         });
       } else if ((e.key === 'Delete' || e.key === 'Backspace') && state.selectedWireId) {
@@ -1897,6 +2012,7 @@
       else if (e.key === '3') { state.view3d = !state.view3d; applyBoardTransform(); }
       else if (e.key.toLowerCase() === 'l') { renderExperimentsModal(); modalExp.classList.remove('hidden'); }
       else if (e.key.toLowerCase() === 't') { renderLogicTools(); modalTools.classList.remove('hidden'); }
+      else if (e.key.toLowerCase() === 'o') { renderWaveformModal(); modalWf.classList.remove('hidden'); }
       else if (e.key === ' ') { e.preventDefault(); toggleAutoClock(); }
       else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); }
       else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); }

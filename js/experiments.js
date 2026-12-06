@@ -1,6 +1,6 @@
 /**
  * DLD Lab Simulator 3D - ISET Model 800A
- * Complete Undergraduate DLD Laboratory Experiment Library (53 Experiments)
+ * Complete Undergraduate DLD Laboratory Experiment Library (58 Experiments)
  * Created, Developed and Maintained by MD Tanvir Ahmmed (CSE Department, BUBT)
  */
 (function (DLD) {
@@ -259,11 +259,52 @@
       }
     },
 
+    {
+      id: 'majority_3var_7410', number: 'EXP-06', category: 'gates',
+      name: '3-Input Majority Voter Using NAND Only (7400 + 7410)',
+      desc: 'SW0(A), SW1(B), SW2(C) -> LED 0 = 1 whenever 2 or more inputs are HIGH! Uses 7400 + 7410 NAND-NAND.',
+      ics: ['7400', '7410'],
+      objective: 'Implement the 3-variable Majority Voting function F = AB + BC + AC using 2-level NAND-NAND synthesis (7400 + 7410).',
+      theory: 'By De Morgan\'s law, any 2-level Sum-of-Products (SOP) circuit converts directly into NAND-NAND form. Three 2-input NAND gates (7400) compute (AB)\', (BC)\', (AC)\', and one 3-input NAND gate (7410) combines them into F = AB + BC + AC.',
+      equations: ['F(A,B,C) = A.B + B.C + A.C = ((A.B)\' . (B.C)\' . (A.C)\')\''],
+      procedure: [
+        'Test all 8 combinations of SW2 (C), SW1 (B), SW0 (A).',
+        'Verify LED 0 lights HIGH whenever at least 2 of the 3 switches are ON (minterms 3, 5, 6, 7).'
+      ],
+      wiringNotes: [
+        '7400 Gates 1, 2, 3 feed 7410 Gate 1 (Pins 1, 2, 13 -> Output Pin 12).'
+      ],
+      commonMistakes: [
+        'Using Pin 3 instead of Pin 13 for the 3rd input (1C) of 7410 Gate 1.'
+      ],
+      applications: 'Triple Modular Redundancy (TMR) aerospace fault-tolerant voting and Full Adder Carry-Out logic.',
+      build() {
+        return {
+          powerOn: true, switches: [1, 1, 0, 0, 0, 0, 0, 0],
+          sockets: mkSockets({ S2: '7400', S3: '7410' }),
+          wires: [
+            w('VCC_0', 'S2_P14', C.R), w('GND_0', 'S2_P7', C.K),
+            w('VCC_1', 'S3_P14', C.R), w('GND_1', 'S3_P7', C.K),
+            w('SW_0', 'S2_P1', C.Y), w('SW_1', 'S2_P2', C.B),
+            w('SW_1', 'S2_P4', C.B), w('SW_2', 'S2_P5', C.P),
+            w('SW_0', 'S2_P9', C.Y), w('SW_2', 'S2_P10', C.P),
+            w('S2_P3', 'S3_P1', C.W), w('S2_P6', 'S3_P2', C.W), w('S2_P8', 'S3_P13', C.W),
+            w('S3_P12', 'LED_0', C.G)
+          ]
+        };
+      },
+      verify: {
+        type: 'truth_table', inputSwitches: [2, 1, 0], inputLabels: ['C(SW2)', 'B(SW1)', 'A(SW0)'],
+        outputLeds: [0], outputLabels: ['Maj (L0)'],
+        expected: ([c, b, a]) => [(a + b + c) >= 2 ? 1 : 0]
+      }
+    },
+
     // =========================================================================
     // CATEGORY 2: LATCHES & FLIP-FLOPS (MANDATORY FOCUS)
     // =========================================================================
     {
-      id: 'nor_sr_flipflop', number: 'EXP-06', category: 'latches',
+      id: 'nor_sr_flipflop', number: 'EXP-07', category: 'latches',
       name: 'SR Latch Using NOR Gates (7402)',
       desc: 'SW0=R (Reset), SW1=S (Set) -> LED 0=Q, LED 1=Q\'. Return both to 0 to hold memory!',
       ics: ['7402'],
@@ -307,7 +348,7 @@
     },
 
     {
-      id: 'nand_sr_latch', number: 'EXP-07', category: 'latches',
+      id: 'nand_sr_latch', number: 'EXP-08', category: 'latches',
       name: 'SR Latch Using NAND Gates (Active-LOW, 7400)',
       desc: 'SW0=R\', SW1=S\' (Active-LOW) -> LED 0=Q, LED 1=Q\'. Keep both at 1 to hold memory!',
       ics: ['7400'],
@@ -351,7 +392,7 @@
     },
 
     {
-      id: 'nand_sr_flipflop', number: 'EXP-08', category: 'latches',
+      id: 'nand_sr_flipflop', number: 'EXP-09', category: 'latches',
       name: 'Clocked (Gated) SR Latch (7400)',
       desc: 'SW0=R, SW1=S, SW2=CLK/EN -> LED 0=Q, LED 1=Q\'. Set CLK=0 to lock & hold state!',
       ics: ['7400'],
@@ -396,7 +437,7 @@
     },
 
     {
-      id: 'd_latch_nand', number: 'EXP-09', category: 'latches',
+      id: 'd_latch_nand', number: 'EXP-10', category: 'latches',
       name: 'Gated D Latch Using Logic Gates (7400 + 7404)',
       desc: 'SW0=D (Data), SW1=EN (Enable) -> LED 0=Q, LED 1=Q\'. Transparent when EN=1, latches when EN=0!',
       ics: ['7400', '7404'],
@@ -445,7 +486,7 @@
     },
 
     {
-      id: 'd_latch_7475', number: 'EXP-10', category: 'latches',
+      id: 'd_latch_7475', number: 'EXP-11', category: 'latches',
       name: 'Quad Bistable D Latch IC (7475)',
       desc: 'SW0=1D, SW1=2D, SW2=Enable (1C/2C) -> LED 0=1Q, LED 1=1Q\', LED 2=2Q, LED 3=2Q\'.',
       ics: ['7475'],
@@ -488,7 +529,7 @@
     },
 
     {
-      id: 't_latch', number: 'EXP-11', category: 'latches',
+      id: 't_latch', number: 'EXP-12', category: 'latches',
       name: 'T Latch / Pulse-Triggered Toggle Element (7473)',
       desc: 'SW0=T (Toggle Enable), SW1=CLR\' (+5V normal), Negative Pulse (-CLK) -> LED 0=Q, LED 1=Q\'.',
       ics: ['7473'],
@@ -534,7 +575,7 @@
     },
 
     {
-      id: 'd_flipflop_7474', number: 'EXP-12', category: 'latches',
+      id: 'd_flipflop_7474', number: 'EXP-13', category: 'latches',
       name: 'Positive Edge-Triggered D Flip-Flop (7474)',
       desc: 'SW0=D, SW1=PRE\', SW2=CLR\', Positive Pulse (+CLK) -> LED 0=Q, LED 1=Q\'.',
       ics: ['7474'],
@@ -580,7 +621,178 @@
     },
 
     {
-      id: 'jk_flipflop_7476', number: 'EXP-13', category: 'latches',
+      id: 'neg_edge_d_flipflop', number: 'EXP-14', category: 'latches',
+      name: 'Negative Edge-Triggered D Flip-Flop (7474 + 7404)',
+      desc: 'SW0=D, SW1=PRE\', SW2=CLR\', Negative Pulse (-CLK) -> LED 0=Q, LED 1=Q\'. Captures D on falling clock edge!',
+      ics: ['7474', '7404'],
+      objective: 'Convert a positive-edge-triggered 7474 D Flip-Flop into a negative-edge-triggered D Flip-Flop by inverting the clock with a 7404 NOT gate.',
+      theory: 'Placing a 7404 inverter ahead of the 7474 CLK pin turns a falling clock edge (1 -> 0) into an internal rising edge (0 -> 1), causing the flip-flop to sample D strictly on the negative (falling) edge of the external clock.',
+      equations: ['CLK_int = (CLK_ext)\'', 'Q(next) = D on Falling Edge CLK_ext (when PRE\'=CLR\'=1)'],
+      procedure: [
+        'Keep SW1 (PRE\')=1 and SW2 (CLR\')=1 for normal clocked operation.',
+        'Set SW0 (D)=1 and notice LED 0 (Q) holds its previous state until a falling edge arrives.',
+        'Click Negative Pulse (-PULSE): Q captures 1 on the falling clock edge.',
+        'Set SW0 (D)=0 and click -PULSE: Q captures 0 immediately on the falling edge.'
+      ],
+      wiringNotes: [
+        'PULSE_NEG connects to 7404 Pin 1 (1A), and inverted clock Pin 2 (1Y) drives 7474 Pin 3 (1CLK).'
+      ],
+      commonMistakes: [
+        'Using Positive Pulse instead of Negative Pulse (falling edge of -PULSE triggers the capture).'
+      ],
+      applications: 'Dual-edge/falling-edge clock-domain interfacing, SPI mode 1/3 data capture, and timing-skew adjustment.',
+      build() {
+        return {
+          powerOn: true, switches: [1, 1, 1, 0, 0, 0, 0, 0],
+          sockets: mkSockets({ S2: '7474', S3: '7404' }),
+          wires: [
+            w('VCC_0', 'S2_P14', C.R), w('GND_0', 'S2_P7', C.K),
+            w('VCC_1', 'S3_P14', C.R), w('GND_1', 'S3_P7', C.K),
+            w('SW_0', 'S2_P2', C.Y), w('SW_1', 'S2_P4', C.B), w('SW_2', 'S2_P1', C.O),
+            w('PULSE_NEG', 'S3_P1', C.P), w('S3_P2', 'S2_P3', C.P),
+            w('S2_P5', 'LED_0', C.G), w('S2_P6', 'LED_1', C.W)
+          ]
+        };
+      },
+      verify: {
+        type: 'sequential',
+        steps: [
+          { label: 'Async Clear (CLR\'=0)', switches: { 0: 1, 1: 1, 2: 0 }, expectLeds: { 0: 0, 1: 1 } },
+          { label: 'Clock D=1 (-Pulse)', switches: { 0: 1, 1: 1, 2: 1 }, pulse: 'neg', expectLeds: { 0: 1, 1: 0 } },
+          { label: 'Change D=0 (No Clock -> Hold)', switches: { 0: 0, 1: 1, 2: 1 }, expectLeds: { 0: 1, 1: 0 } },
+          { label: 'Clock D=0 (-Pulse)', switches: { 0: 0, 1: 1, 2: 1 }, pulse: 'neg', expectLeds: { 0: 0, 1: 1 } },
+          { label: 'Async Preset (PRE\'=0)', switches: { 0: 0, 1: 0, 2: 1 }, expectLeds: { 0: 1, 1: 0 } }
+        ]
+      }
+    },
+
+    {
+      id: 'd_ff_gate_7400_7410', number: 'EXP-15', category: 'latches',
+      name: 'Gate-Level Edge-Triggered D Flip-Flop (7400 + 7410)',
+      desc: 'Classic 6-NAND internal architecture of the 7474! SW0=D, SW1=CLK (0->1 rising edge) -> LED 0=Q, LED 1=Q\'.',
+      ics: ['7400', '7410'],
+      objective: 'Build a true positive-edge-triggered D Flip-Flop from scratch using 2-input NAND (7400) and 3-input NAND (7410) gates.',
+      theory: 'This is the exact 6-NAND internal silicon schematic of the SN74LS74! Three cross-coupled NAND latches (two input steering latches using 7400 + 3-input 7410, plus one output SR latch) lock the input stage the instant CLK rises 0 -> 1, making Q ignore any changes to D while CLK stays HIGH.',
+      equations: ['S\' = (G1 . CLK)\'', 'R\' = (S\' . CLK . G4)\'', 'G4 = (R\' . D)\'', 'Q(next) = D on Rising Edge CLK'],
+      procedure: [
+        'Start with SW1 (CLK)=0 and set SW0 (D)=1. Observe LED 0 (Q) does NOT change yet.',
+        'Flip SW1 (CLK) from 0 -> 1: LED 0 (Q) captures 1 on the rising edge!',
+        'While SW1 (CLK) is STILL 1, flip SW0 (D) to 0: verify LED 0 (Q) stays LOCKED at 1 (proving true edge-triggering, not a level latch!).',
+        'Return SW1 (CLK)=0, then flip SW1 (CLK)=1 while D=0 -> LED 0 (Q) updates to 0.'
+      ],
+      wiringNotes: [
+        '7410 Gate 1 (Pins 1, 2, 13 -> Pin 12) forms the critical 3-input NAND computing R\' = (S\' . CLK . G4)\'.',
+        '7410 Gate 2 (Pins 3, 4, 5 -> Pin 6) acts as the second output latch gate (Q\') with Pins 4 & 5 tied to R\'.'
+      ],
+      commonMistakes: [
+        'Forgetting that 7410 Gate 1 output is Pin 12 and its 3rd input (1C) is Pin 13.'
+      ],
+      applications: 'Understanding the exact internal transistor/gate architecture inside every 7474 D Flip-Flop IC.',
+      build() {
+        return {
+          powerOn: true, switches: [1, 0, 0, 0, 0, 0, 0, 0],
+          sockets: mkSockets({ S2: '7400', S3: '7410' }),
+          wires: [
+            w('VCC_0', 'S2_P14', C.R), w('GND_0', 'S2_P7', C.K),
+            w('VCC_1', 'S3_P14', C.R), w('GND_1', 'S3_P7', C.K),
+            // G1 (S2 P1,P2 -> P3): inputs G4 (S2 P11) & S' (S2 P6)
+            w('S2_P11', 'S2_P1', C.W), w('S2_P6', 'S2_P2', C.O),
+            // G2 (S2 P4,P5 -> P6 = S'): inputs G1 (S2 P3) & CLK (SW_1)
+            w('S2_P3', 'S2_P4', C.W), w('SW_1', 'S2_P5', C.P),
+            // G3 (S3 P1,P2,P13 -> P12 = R'): inputs S' (S2 P6), CLK (SW_1), G4 (S2 P11)
+            w('S2_P6', 'S3_P1', C.O), w('SW_1', 'S3_P2', C.P), w('S2_P11', 'S3_P13', C.W),
+            // G4 (S2 P12,P13 -> P11): inputs R' (S3 P12) & D (SW_0)
+            w('S3_P12', 'S2_P12', C.B), w('SW_0', 'S2_P13', C.Y),
+            // Output SR NAND Latch: G5 (S2 P9,P10 -> P8 = Q) & G6 (S3 P3,P4,P5 -> P6 = Q')
+            w('S2_P6', 'S2_P9', C.O), w('S3_P6', 'S2_P10', C.W),
+            w('S2_P8', 'S3_P3', C.G), w('S3_P12', 'S3_P4', C.B), w('S3_P4', 'S3_P5', C.B),
+            w('S2_P8', 'LED_0', C.G), w('S3_P6', 'LED_1', C.W)
+          ]
+        };
+      },
+      verify: {
+        type: 'sequential',
+        steps: [
+          { label: 'Prep CLK=0, D=1', switches: { 0: 1, 1: 0 }, expectLeds: {} },
+          { label: 'Rising CLK=1 -> Capture Q=1', switches: { 0: 1, 1: 1 }, expectLeds: { 0: 1, 1: 0 } },
+          { label: 'While CLK=1, change D=0 -> Hold Q=1!', switches: { 0: 0, 1: 1 }, expectLeds: { 0: 1, 1: 0 } },
+          { label: 'Falling CLK=0 -> Hold Q=1', switches: { 0: 0, 1: 0 }, expectLeds: { 0: 1, 1: 0 } },
+          { label: 'Rising CLK=1 with D=0 -> Capture Q=0', switches: { 0: 0, 1: 1 }, expectLeds: { 0: 0, 1: 1 } },
+          { label: 'While CLK=1, change D=1 -> Hold Q=0!', switches: { 0: 1, 1: 1 }, expectLeds: { 0: 0, 1: 1 } }
+        ]
+      }
+    },
+
+    {
+      id: 'jk_ff_gate_7400_7410', number: 'EXP-15', category: 'latches',
+      name: 'Gate-Level Master-Slave JK Flip-Flop (7410 + 7400 + 7404)',
+      desc: 'SW0=J, SW1=K, SW2=CLK (1 then 0), SW3=CLR\' -> LED 0=Master Qm, LED 1=Slave Q, LED 2=Q\'. True 3-input NAND JK!',
+      ics: ['7410', '7400', '7404'],
+      objective: 'Build a complete Master-Slave JK Flip-Flop with Asynchronous Clear from 3-input NAND gates (7410), 2-input NAND gates (7400), and a clock inverter (7404).',
+      theory: 'The Master input stage uses two 3-input NAND gates (7410) combining (J, CLK, Q\') and (K, CLK, Q). When CLK=1, Master captures the JK action while Slave holds; when CLK falls 1 -> 0, Slave updates Q and Q\', eliminating the race-around condition. Active-LOW CLR\' (SW3) initializes both stages cleanly to 0.',
+      equations: ['Master S\' = (J . CLK . Q\')\'', 'Master R\' = (K . CLK . Q)\'', 'Slave updates on Falling CLK'],
+      procedure: [
+        'Flip SW3 (CLR\') to 0 then back to 1 (with CLK=0) to clear Q=0, Q\'=1.',
+        'Set J=1 (SW0), K=0 (SW1). Pulse SW2 (CLK) 1 -> 0: Slave Q (LED 1) sets to 1.',
+        'Set J=1, K=1 (Toggle mode). Pulse SW2 (CLK) 1 -> 0 repeatedly: watch Slave Q toggle cleanly every cycle!',
+        'Set J=0, K=1 and pulse CLK 1 -> 0: Slave Q resets to 0.'
+      ],
+      wiringNotes: [
+        'S2 (7410) gates J/K with feedback from Slave Q\' and Q; S3 (7400) holds Master Q and Slave steering; S5 (7410) adds Active-LOW CLR\' to Master Qm\' and Slave Q/Q\'.'
+      ],
+      commonMistakes: [
+        'Forgetting to keep SW3 (CLR\') HIGH (1) during normal clocked operation.'
+      ],
+      applications: 'Textbook Master-Slave JK architecture used in classic 7473/7476 TTL flip-flops.',
+      build() {
+        return {
+          powerOn: true, switches: [1, 0, 0, 1, 0, 0, 0, 0],
+          sockets: mkSockets({ S2: '7410', S3: '7400', S5: '7410', S6: '7404' }),
+          wires: [
+            w('VCC_0', 'S2_P14', C.R), w('GND_0', 'S2_P7', C.K),
+            w('VCC_1', 'S3_P14', C.R), w('GND_1', 'S3_P7', C.K),
+            w('VCC_2', 'S5_P14', C.R), w('GND_2', 'S5_P7', C.K),
+            w('VCC_3', 'S6_P14', C.R), w('GND_3', 'S6_P7', C.K),
+            // Clock inverter: SW2 -> S6 P1 -> S6 P2 (CLK')
+            w('SW_2', 'S6_P1', C.P),
+            // Master input 3-input NANDs (S2 = 7410):
+            // G1 (P1=J, P2=CLK, P13=Slave Q' -> P12 = MS')
+            w('SW_0', 'S2_P1', C.Y), w('SW_2', 'S2_P2', C.P), w('S5_P6', 'S2_P13', C.W),
+            // G2 (P3=K, P4=CLK, P5=Slave Q -> P6 = MR')
+            w('SW_1', 'S2_P3', C.B), w('SW_2', 'S2_P4', C.P), w('S5_P8', 'S2_P5', C.G),
+            // Master SR NAND Latch: Qm = S3 G1 (P1=MS', P2=Qm' -> P3=Qm); Qm' = S5 G1 (P1=Qm, P2=MR', P13=CLR' -> P12=Qm')
+            w('S2_P12', 'S3_P1', C.Y), w('S5_P12', 'S3_P2', C.O),
+            w('S3_P3', 'S5_P1', C.O), w('S2_P6', 'S5_P2', C.B), w('SW_3', 'S5_P13', C.R),
+            // Slave steering NANDs (S3 = 7400 G3, G4):
+            // G3 (P9=Qm, P10=CLK' -> P8=SS'), G4 (P12=Qm', P13=CLK' -> P11=SR')
+            w('S3_P3', 'S3_P9', C.O), w('S6_P2', 'S3_P10', C.P),
+            w('S5_P12', 'S3_P12', C.W), w('S6_P2', 'S3_P13', C.P),
+            // Slave SR NAND Latch (S5 = 7410 G2=Q', G3=Q):
+            // G3 (P9=SS', P10=Q', P11=Q' -> P8=Q); G2 (P3=Q, P4=SR', P5=CLR' -> P6=Q')
+            w('S3_P8', 'S5_P9', C.G), w('S5_P6', 'S5_P10', C.W), w('S5_P10', 'S5_P11', C.W),
+            w('S5_P8', 'S5_P3', C.G), w('S3_P11', 'S5_P4', C.B), w('SW_3', 'S5_P5', C.R),
+            // Outputs
+            w('S3_P3', 'LED_0', C.O), w('S5_P8', 'LED_1', C.G), w('S5_P6', 'LED_2', C.W)
+          ]
+        };
+      },
+      verify: {
+        type: 'sequential',
+        steps: [
+          { label: 'Async Clear (CLR\'=0, CLK=0)', switches: { 0: 1, 1: 0, 2: 0, 3: 0 }, expectLeds: { 0: 0, 1: 0, 2: 1 } },
+          { label: 'Release Clear (CLR\'=1)', switches: { 0: 1, 1: 0, 2: 0, 3: 1 }, expectLeds: { 0: 0, 1: 0, 2: 1 } },
+          { label: 'Set: CLK=1 (J=1, K=0 -> Master=1)', switches: { 0: 1, 1: 0, 2: 1, 3: 1 }, expectLeds: { 0: 1, 1: 0 } },
+          { label: 'Set: CLK=0 -> Slave Q=1', switches: { 0: 1, 1: 0, 2: 0, 3: 1 }, expectLeds: { 1: 1, 2: 0 } },
+          { label: 'Toggle: CLK=1 (J=1, K=1 -> Master=0)', switches: { 0: 1, 1: 1, 2: 1, 3: 1 }, expectLeds: { 0: 0, 1: 1 } },
+          { label: 'Toggle: CLK=0 -> Slave Q=0', switches: { 0: 1, 1: 1, 2: 0, 3: 1 }, expectLeds: { 1: 0, 2: 1 } },
+          { label: 'Toggle again: CLK=1 (Master=1)', switches: { 0: 1, 1: 1, 2: 1, 3: 1 }, expectLeds: { 0: 1, 1: 0 } },
+          { label: 'Toggle again: CLK=0 -> Slave Q=1', switches: { 0: 1, 1: 1, 2: 0, 3: 1 }, expectLeds: { 1: 1, 2: 0 } }
+        ]
+      }
+    },
+
+    {
+      id: 'jk_flipflop_7476', number: 'EXP-17', category: 'latches',
       name: 'Negative Edge-Triggered JK Flip-Flop (7476)',
       desc: 'SW0=J, SW1=K, SW2=PRE\', SW3=CLR\', Negative Pulse (-CLK) -> LED 0=Q, LED 1=Q\'.',
       ics: ['7476'],
@@ -626,7 +838,7 @@
     },
 
     {
-      id: 't_flipflop_74112', number: 'EXP-14', category: 'latches',
+      id: 't_flipflop_74112', number: 'EXP-18', category: 'latches',
       name: 'T Flip-Flop Using 74112 (J = K = T)',
       desc: 'SW0=T, Negative Pulse (-CLK) -> LED 0=Q, LED 1=Q\'. Standard-power 74112 JK-FF.',
       ics: ['74112'],
@@ -668,7 +880,7 @@
     },
 
     {
-      id: 'master_slave_d_ff', number: 'EXP-15', category: 'latches',
+      id: 'master_slave_d_ff', number: 'EXP-19', category: 'latches',
       name: 'Master-Slave D Flip-Flop (Cascaded 7475 + 7404)',
       desc: 'SW0=D, SW1=CLK -> LED 0=Master Qm, LED 1=Slave Qs, LED 2=Qs\'. Watch two-phase transfer!',
       ics: ['7475', '7404'],
@@ -714,7 +926,7 @@
     },
 
     {
-      id: 'ff_conv_jk_to_d', number: 'EXP-16', category: 'latches',
+      id: 'ff_conv_jk_to_d', number: 'EXP-20', category: 'latches',
       name: 'Flip-Flop Conversion: JK to D Flip-Flop (7476 + 7404)',
       desc: 'SW0=D, Negative Pulse (-CLK) -> LED 0=Q, LED 1=Q\'. Built by wiring J=D, K=D\'.',
       ics: ['7476', '7404'],
@@ -756,7 +968,7 @@
     },
 
     {
-      id: 'ff_conv_d_to_t', number: 'EXP-17', category: 'latches',
+      id: 'ff_conv_d_to_t', number: 'EXP-21', category: 'latches',
       name: 'Flip-Flop Conversion: D to T Flip-Flop (7474 + 7486)',
       desc: 'SW0=T, Positive Pulse (+CLK) -> LED 0=Q, LED 1=Q\'. Built with D = T ^ Q.',
       ics: ['7474', '7486'],
@@ -802,7 +1014,7 @@
     // CATEGORY 3: MULTIPLEXERS & DEMULTIPLEXERS
     // =========================================================================
     {
-      id: 'mux_2x1_74157', number: 'EXP-18', category: 'mux',
+      id: 'mux_2x1_74157', number: 'EXP-22', category: 'mux',
       name: '2-to-1 Multiplexer (74157 Quad 2:1 MUX)',
       desc: 'SW0=Select (0=A, 1=B), SW1=1A, SW2=1B -> LED 0=1Y.',
       ics: ['74157'],
@@ -839,7 +1051,7 @@
     },
 
     {
-      id: 'mux_74153', number: 'EXP-19', category: 'mux',
+      id: 'mux_74153', number: 'EXP-23', category: 'mux',
       name: '4-to-1 Multiplexer (74153)',
       desc: 'SW0-SW1 select channel (A,B). SW2-SW5 drive 1C0-1C3 -> Output 1Y on LED 0.',
       ics: ['74153'],
@@ -880,7 +1092,7 @@
     },
 
     {
-      id: 'mux_74151', number: 'EXP-20', category: 'mux',
+      id: 'mux_74151', number: 'EXP-24', category: 'mux',
       name: '8-to-1 Multiplexer (74151)',
       desc: 'SW0-SW2 select channel (A,B,C); SW3-SW6 drive D0-D3. LED 0=Y, LED 1=W(Y\').',
       ics: ['74151'],
@@ -922,7 +1134,7 @@
     },
 
     {
-      id: 'demux_1x4_74155', number: 'EXP-21', category: 'mux',
+      id: 'demux_1x4_74155', number: 'EXP-25', category: 'mux',
       name: '1-to-4 Demultiplexer (74155)',
       desc: 'SW0=A, SW1=B (Select), SW2=Data (1C) -> Active-LOW outputs 1Y0\'-1Y3\' on LEDs 0-3.',
       ics: ['74155'],
@@ -964,7 +1176,7 @@
     },
 
     {
-      id: 'demux_1x8_74138', number: 'EXP-22', category: 'mux',
+      id: 'demux_1x8_74138', number: 'EXP-26', category: 'mux',
       name: '1-to-8 Demultiplexer (74138)',
       desc: 'SW0-SW2=Select (A,B,C), SW3=Data (G1) -> Active-LOW outputs Y0\'-Y7\' on LEDs 0-7.',
       ics: ['74138'],
@@ -1009,7 +1221,7 @@
     },
 
     {
-      id: 'mux_boolean_fn', number: 'EXP-23', category: 'mux',
+      id: 'mux_boolean_fn', number: 'EXP-27', category: 'mux',
       name: 'Boolean Function via 8:1 MUX (74151)',
       desc: 'Implements F(C,B,A) = Sum m(1,2,4,7) (3-bit Odd Parity / Full Adder Sum) on LED 0.',
       ics: ['74151'],
@@ -1053,7 +1265,7 @@
     // CATEGORY 4: ENCODERS & DECODERS
     // =========================================================================
     {
-      id: 'decoder_2x4', number: 'EXP-24', category: 'decoders',
+      id: 'decoder_2x4', number: 'EXP-28', category: 'decoders',
       name: '2-to-4 Line Decoder (74139)',
       desc: 'SW0 (A) & SW1 (B) select Active-LOW output Y0\'-Y3\' on LEDs 0-3.',
       ics: ['74139'],
@@ -1094,7 +1306,7 @@
     },
 
     {
-      id: 'decoder_74138', number: 'EXP-25', category: 'decoders',
+      id: 'decoder_74138', number: 'EXP-29', category: 'decoders',
       name: '3-to-8 Line Decoder (74138)',
       desc: 'SW0-SW2 select A,B,C. Watch Active-LOW Y0\'-Y7\' on LEDs 0-7!',
       ics: ['74138'],
@@ -1137,7 +1349,7 @@
     },
 
     {
-      id: 'decoder_4x16', number: 'EXP-26', category: 'decoders',
+      id: 'decoder_4x16', number: 'EXP-30', category: 'decoders',
       name: '4-to-16 Line Decoder (Cascaded Dual 74138)',
       desc: 'SW0-SW3 select 0-15. LED 0-3 show Y0\'-Y3\' (S1), LED 4-7 show Y8\'-Y11\' (S4).',
       ics: ['74138'],
@@ -1189,7 +1401,7 @@
     },
 
     {
-      id: 'octal_binary_encoder', number: 'EXP-27', category: 'decoders',
+      id: 'octal_binary_encoder', number: 'EXP-31', category: 'decoders',
       name: 'Octal-to-Binary 8-to-3 Encoder (2x 7432)',
       desc: 'Turn ON any switch SW0-SW7 (D0-D7) -> 3-bit binary A0,A1,A2 on LEDs 0-2!',
       ics: ['7432'],
@@ -1236,7 +1448,7 @@
     },
 
     {
-      id: 'priority_encoder_74148', number: 'EXP-28', category: 'decoders',
+      id: 'priority_encoder_74148', number: 'EXP-32', category: 'decoders',
       name: '8-to-3 Priority Encoder (74148)',
       desc: 'SW0-SW7 drive Active-LOW inputs 0\'-7\'. Highest LOW input encodes to A0\'-A2\' (LED 0-2) + GS\' (LED 3).',
       ics: ['74148'],
@@ -1278,7 +1490,7 @@
     },
 
     {
-      id: 'bcd_decimal_7442', number: 'EXP-29', category: 'decoders',
+      id: 'bcd_decimal_7442', number: 'EXP-33', category: 'decoders',
       name: 'BCD-to-Decimal Decoder (7442)',
       desc: 'SW0-SW3 input BCD (A,B,C,D) -> Active-LOW decimal outputs Y0\'-Y7\' on LEDs 0-7 (Y8\'-Y9\' in Inspector).',
       ics: ['7442'],
@@ -1321,7 +1533,7 @@
     },
 
     {
-      id: 'bcd_7seg_7447', number: 'EXP-30', category: 'decoders',
+      id: 'bcd_7seg_7447', number: 'EXP-34', category: 'decoders',
       name: 'BCD-to-7-Segment Decoder (7447 + Live Display)',
       desc: 'SW0-SW3 enter BCD (A,B,C,D). Watch segments a-g on LEDs 0-6 AND the live 7-segment display in Inspector!',
       ics: ['7447'],
@@ -1372,7 +1584,7 @@
     // CATEGORY 5: ARITHMETIC CIRCUITS & ALU
     // =========================================================================
     {
-      id: 'half_adder', number: 'EXP-31', category: 'arithmetic',
+      id: 'half_adder', number: 'EXP-35', category: 'arithmetic',
       name: 'Half Adder (7486 XOR + 7408 AND)',
       desc: 'SW0 (A) + SW1 (B) -> LED 0 = Sum (A^B), LED 1 = Carry (A.B).',
       ics: ['7486', '7408'],
@@ -1410,7 +1622,7 @@
     },
 
     {
-      id: 'full_adder_gates', number: 'EXP-32', category: 'arithmetic',
+      id: 'full_adder_gates', number: 'EXP-36', category: 'arithmetic',
       name: 'Full Adder Using Logic Gates (7486 + 7408 + 7432)',
       desc: 'SW0(A) + SW1(B) + SW2(Cin) -> LED 0 = Sum, LED 1 = Cout.',
       ics: ['7486', '7408', '7432'],
@@ -1456,7 +1668,7 @@
     },
 
     {
-      id: 'decoder_full_adder', number: 'EXP-33', category: 'arithmetic',
+      id: 'decoder_full_adder', number: 'EXP-37', category: 'arithmetic',
       name: '3x8 Decoder Full Adder (74138 + 7420)',
       desc: 'SW2(A), SW1(B), SW0(Cin) -> LED 0 = Sum m(1,2,4,7), LED 1 = Carry m(3,5,6,7).',
       ics: ['74138', '7420'],
@@ -1497,7 +1709,7 @@
     },
 
     {
-      id: 'half_subtractor', number: 'EXP-34', category: 'arithmetic',
+      id: 'half_subtractor', number: 'EXP-38', category: 'arithmetic',
       name: 'Half Subtractor (7486 + 7404 + 7408)',
       desc: 'SW0 (X) - SW1 (Y) -> LED 0 = Difference (X^Y), LED 1 = Borrow (X\'.Y).',
       ics: ['7486', '7404', '7408'],
@@ -1537,7 +1749,7 @@
     },
 
     {
-      id: 'full_subtractor_gates', number: 'EXP-35', category: 'arithmetic',
+      id: 'full_subtractor_gates', number: 'EXP-39', category: 'arithmetic',
       name: 'Full Subtractor Using Gates (7486 + 7404 + 7408 + 7432)',
       desc: 'SW2(X) - SW1(Y) - SW0(Bin) -> LED 0 = Diff, LED 1 = Bout.',
       ics: ['7486', '7404', '7408', '7432'],
@@ -1589,7 +1801,7 @@
     },
 
     {
-      id: 'decoder_full_subtractor', number: 'EXP-36', category: 'arithmetic',
+      id: 'decoder_full_subtractor', number: 'EXP-40', category: 'arithmetic',
       name: '3x8 Decoder Full Subtractor (74138 + 7420)',
       desc: 'SW2(X) - SW1(Y) - SW0(Bin) -> LED 0 = Diff m(1,2,4,7), LED 1 = Bout m(1,2,3,7).',
       ics: ['74138', '7420'],
@@ -1630,7 +1842,7 @@
     },
 
     {
-      id: 'adder_4bit_74283', number: 'EXP-37', category: 'arithmetic',
+      id: 'adder_4bit_74283', number: 'EXP-41', category: 'arithmetic',
       name: '4-Bit Binary Parallel Adder (74283)',
       desc: 'A = SW0-SW3, B = SW4-SW7 -> 5-bit Sum (S1-S4 + C4) on LEDs 0-4.',
       ics: ['74283'],
@@ -1673,7 +1885,7 @@
     },
 
     {
-      id: 'adder_subtractor_4bit', number: 'EXP-38', category: 'arithmetic',
+      id: 'adder_subtractor_4bit', number: 'EXP-42', category: 'arithmetic',
       name: '4-Bit Binary Adder-Subtractor (74283 + 7486)',
       desc: 'A=SW0-SW2 (3-bit), B=SW4-SW6 (3-bit), SW7=Mode (0=Add, 1=Sub via 2s Complement) -> LEDs 0-4.',
       ics: ['74283', '7486'],
@@ -1725,7 +1937,7 @@
     },
 
     {
-      id: 'alu_1bit', number: 'EXP-39', category: 'arithmetic',
+      id: 'alu_1bit', number: 'EXP-43', category: 'arithmetic',
       name: '1-Bit Arithmetic Logic Unit (ALU: AND, OR, XOR, NOT)',
       desc: 'SW0=A, SW1=B, SW2=S0, SW3=S1 select op: 00=AND, 01=OR, 10=XOR, 11=NOT A -> LED 0.',
       ics: ['74153', '7408', '7432', '7486', '7404'],
@@ -1786,7 +1998,7 @@
     // CATEGORY 6: COUNTERS & SHIFT REGISTERS
     // =========================================================================
     {
-      id: 'async_ripple_counter', number: 'EXP-40', category: 'counters',
+      id: 'async_ripple_counter', number: 'EXP-44', category: 'counters',
       name: '4-Bit Asynchronous Ripple Up Counter (2x 7476)',
       desc: 'Click Negative Pulse (-CLK) or Start Auto-Clock to count 0 -> 15 on LEDs 0-3!',
       ics: ['7476'],
@@ -1839,7 +2051,7 @@
     },
 
     {
-      id: 'sync_counter_74161', number: 'EXP-41', category: 'counters',
+      id: 'sync_counter_74161', number: 'EXP-45', category: 'counters',
       name: '4-Bit Synchronous Binary Up Counter (74161)',
       desc: 'Click Positive Pulse (+CLK) to count 0 -> 15 on LEDs 0-3. LED 4=RCO, SW0=CLR\', SW1=LOAD\'.',
       ics: ['74161'],
@@ -1885,7 +2097,7 @@
     },
 
     {
-      id: 'up_down_counter_74193', number: 'EXP-42', category: 'counters',
+      id: 'up_down_counter_74193', number: 'EXP-46', category: 'counters',
       name: '4-Bit Synchronous Up/Down Counter (74193)',
       desc: 'SW0=UP Clock (toggle 0->1), SW1=DOWN Clock (toggle 0->1), SW2=CLR (Active-HIGH) -> LEDs 0-3.',
       ics: ['74193'],
@@ -1930,7 +2142,7 @@
     },
 
     {
-      id: 'mod6_counter', number: 'EXP-43', category: 'counters',
+      id: 'mod6_counter', number: 'EXP-47', category: 'counters',
       name: 'Mod-6 Asynchronous Counter (2x 7476 + 7400)',
       desc: 'Counts 0 -> 5 (000 -> 101) and resets automatically at 6 (110) via NAND feedback!',
       ics: ['7476', '7400'],
@@ -1986,7 +2198,50 @@
     },
 
     {
-      id: 'decade_counter', number: 'EXP-44', category: 'counters',
+      id: 'mod5_counter_7490', number: 'EXP-48', category: 'counters',
+      name: 'Mod-5 Asynchronous Counter (7490 CKB Section)',
+      desc: 'Clock CKB (Pin 1) directly with -PULSE to count 0 -> 4 (000 -> 100) on LEDs 0-2!',
+      ics: ['7490'],
+      objective: 'Verify the standalone Mod-5 divide-by-5 counter section inside the 7490 Decade Counter IC.',
+      theory: 'The 7490 contains two separate counters: a Mod-2 (CKA -> QA) and a Mod-5 (CKB -> QB, QC, QD). Driving CKB directly counts 0, 1, 2, 3, 4, 0 on QB, QC, QD.',
+      equations: ['Count = 0 -> 1 -> 2 -> 3 -> 4 -> 0 on Falling Edge CKB'],
+      procedure: [
+        'Click Negative Pulse (-PULSE) 5 times in a row.',
+        'Observe LEDs 2-0 (QD, QC, QB) count 000 -> 001 -> 010 -> 011 -> 100 -> 000.'
+      ],
+      wiringNotes: [
+        '7490 Pin 5 = VCC (+5V), Pin 10 = GND (0V). PULSE_NEG connects directly to Pin 1 (CKB).'
+      ],
+      commonMistakes: [
+        'Wiring QA to CKB creates a Mod-10 counter instead of Mod-5.'
+      ],
+      applications: 'Divide-by-5 clock prescalers and bi-quinary frequency dividers.',
+      build() {
+        return {
+          powerOn: true, switches: [0, 0, 0, 0, 0, 0, 0, 0],
+          sockets: mkSockets({ S2: '7490' }),
+          wires: [
+            w('VCC_0', 'S2_P5', C.R), w('GND_0', 'S2_P10', C.K),
+            w('GND_1', 'S2_P2', C.K), w('GND_2', 'S2_P6', C.K),
+            w('PULSE_NEG', 'S2_P1', C.P),
+            w('S2_P9', 'LED_0', C.G), w('S2_P8', 'LED_1', C.G), w('S2_P11', 'LED_2', C.G)
+          ]
+        };
+      },
+      verify: {
+        type: 'sequential',
+        steps: [
+          { label: 'Pulse 1 -> 1', pulse: 'neg', expectLeds: { 0:1,1:0,2:0 } },
+          { label: 'Pulse 2 -> 2', pulse: 'neg', expectLeds: { 0:0,1:1,2:0 } },
+          { label: 'Pulse 3 -> 3', pulse: 'neg', expectLeds: { 0:1,1:1,2:0 } },
+          { label: 'Pulse 4 -> 4', pulse: 'neg', expectLeds: { 0:0,1:0,2:1 } },
+          { label: 'Pulse 5 -> Wrap 0', pulse: 'neg', expectLeds: { 0:0,1:0,2:0 } }
+        ]
+      }
+    },
+
+    {
+      id: 'decade_counter', number: 'EXP-49', category: 'counters',
       name: 'BCD Mod-10 Decade Counter (7490)',
       desc: 'Click Negative Pulse (-CLK) to count 0 -> 9 in BCD on LEDs 0-3!',
       ics: ['7490'],
@@ -2030,7 +2285,7 @@
     },
 
     {
-      id: 'ring_counter_4bit', number: 'EXP-45', category: 'counters',
+      id: 'ring_counter_4bit', number: 'EXP-50', category: 'counters',
       name: '4-Bit Ring Counter (2x 7474)',
       desc: 'Flip SW0 (Init) 0->1 to seed 1000, then click +PULSE to circulate the single 1 across LEDs 0-3!',
       ics: ['7474'],
@@ -2079,7 +2334,7 @@
     },
 
     {
-      id: 'johnson_counter_4bit', number: 'EXP-46', category: 'counters',
+      id: 'johnson_counter_4bit', number: 'EXP-51', category: 'counters',
       name: '4-Bit Johnson (Twisted Ring) Counter (2x 7474)',
       desc: 'Click +PULSE to cycle through 8 unique states (2N states) on LEDs 0-3! Starts cleanly from 0000.',
       ics: ['7474'],
@@ -2123,7 +2378,7 @@
     },
 
     {
-      id: 'sipo_shift_74164', number: 'EXP-47', category: 'counters',
+      id: 'sipo_shift_74164', number: 'EXP-52', category: 'counters',
       name: '8-Bit SIPO Shift Register (74164)',
       desc: 'SW0=Serial Data, SW1=CLR\', +PULSE shifts bits across all 8 LEDs (LED 0 -> LED 7)!',
       ics: ['74164'],
@@ -2167,7 +2422,7 @@
     },
 
     {
-      id: 'univ_shift_74194', number: 'EXP-48', category: 'counters',
+      id: 'univ_shift_74194', number: 'EXP-53', category: 'counters',
       name: '4-Bit Universal Shift Register (74194: SISO/SIPO/PISO/PIPO)',
       desc: 'SW0=S0, SW1=S1 (00:Hold, 01:Right, 10:Left, 11:Load), SW2-SW5=A-D, SW6=SR, SW7=SL, +PULSE -> LEDs 0-3.',
       ics: ['74194'],
@@ -2214,7 +2469,7 @@
     // CATEGORY 7: CODE CONVERTERS, PARITY & COMPARATORS
     // =========================================================================
     {
-      id: 'magnitude_comp_7485', number: 'EXP-49', category: 'converters',
+      id: 'magnitude_comp_7485', number: 'EXP-54', category: 'converters',
       name: '4-Bit Magnitude Comparator (7485)',
       desc: 'Compare A (SW0-SW3) vs B (SW4-SW7) -> LED 0: A>B, LED 1: A=B, LED 2: A<B.',
       ics: ['7485'],
@@ -2257,7 +2512,7 @@
     },
 
     {
-      id: 'even_parity_gen', number: 'EXP-50', category: 'converters',
+      id: 'even_parity_gen', number: 'EXP-55', category: 'converters',
       name: '4-Bit Even Parity Generator & Checker (7486)',
       desc: 'SW0-SW3 = 4-bit Data -> LED 0 = Even Parity Bit (P), LED 1 = Odd Parity Bit (P\').',
       ics: ['7486', '7404'],
@@ -2297,7 +2552,7 @@
     },
 
     {
-      id: 'bin_to_gray', number: 'EXP-51', category: 'converters',
+      id: 'bin_to_gray', number: 'EXP-56', category: 'converters',
       name: '4-Bit Binary to Gray Code Converter (7486)',
       desc: 'SW0-SW3 = Binary (B0-B3) -> LEDs 0-3 = Gray Code (G0-G3).',
       ics: ['7486'],
@@ -2336,7 +2591,7 @@
     },
 
     {
-      id: 'gray_to_bin', number: 'EXP-52', category: 'converters',
+      id: 'gray_to_bin', number: 'EXP-57', category: 'converters',
       name: '4-Bit Gray to Binary Code Converter (7486)',
       desc: 'SW0-SW3 = Gray Code (G0-G3) -> LEDs 0-3 = Binary (B0-B3).',
       ics: ['7486'],
