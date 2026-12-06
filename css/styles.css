@@ -10,6 +10,7 @@
   --logic-high: #22c55e;
   --logic-low: #64748b;
   --logic-float: #f59e0b;
+  --logic-unknown: #c084fc;
   --logic-short: #ef4444;
 }
 
@@ -214,6 +215,37 @@ body {
 
 .toast-anim {
   animation: toastIn 0.2s ease-out forwards;
+}
+
+/* Live 7-Segment Display Widget */
+.seg7-wrap {
+  background: #070a0f;
+  border: 1px solid #1e293b;
+  border-radius: 10px;
+  padding: 10px 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.seg7-on {
+  fill: #ff2d2d;
+  filter: drop-shadow(0 0 5px rgba(255, 45, 45, 0.85));
+}
+
+.seg7-off {
+  fill: #241215;
+}
+
+/* Interactive K-Map Grid */
+.kmap-cell {
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.12s ease, transform 0.1s ease;
+}
+
+.kmap-cell:hover {
+  transform: scale(1.03);
 }
 
 /* Android & Touch Enhancements + Safe Area Insets */

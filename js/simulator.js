@@ -1,7 +1,8 @@
 /**
  * DLD Lab Simulator 3D - ISET Model 800A
- * Board Geometry, Jack Registry & Union-Find Logic Simulation Engine
- * Author: MD Tanvir Ahmmed (CSE Department, BUBT)
+ * Board Geometry, Jack Registry & Upgraded Union-Find Logic Simulation Engine
+ * Supports: HIGH (1), LOW (0), FLOATING (Z), UNKNOWN (X), SHORT CIRCUIT
+ * Created, Developed and Maintained by MD Tanvir Ahmmed (CSE Department, BUBT)
  */
 (function (DLD) {
   'use strict';
@@ -40,11 +41,14 @@
       wires: [],
       selectedWireId: null,
       selectedSocketId: null,
+      activeExperimentId: 'starter_gates',
       mode: 'wire',
       wireColor: '#facc15',
       view3d: true,
       signalGlow: true,
       soundOn: true,
+      clockRunning: false,
+      clockHz: 1,
       zoom: 1,
       history: [],
       future: []
@@ -82,12 +86,12 @@
 
     // Pulse Switches jacks
     jacksRegistry['PULSE_POS'] = {
-      id: 'PULSE_POS', x: 186, y: 618, type: 'PULSE', label: 'Positive Pulse (⊓)', role: 'OUT',
-      desc: 'Normally LOW (0). Generates a clean HIGH (1) pulse when clicked.'
+      id: 'PULSE_POS', x: 186, y: 618, type: 'PULSE', label: 'Positive Pulse (+CLK)', role: 'OUT',
+      desc: 'Normally LOW (0). Generates a clean HIGH (1) rising-edge pulse when triggered.'
     };
     jacksRegistry['PULSE_NEG'] = {
-      id: 'PULSE_NEG', x: 248, y: 618, type: 'PULSE', label: 'Negative Pulse (⊔)', role: 'OUT',
-      desc: 'Normally HIGH (1). Generates a clean LOW (0) pulse when clicked.'
+      id: 'PULSE_NEG', x: 248, y: 618, type: 'PULSE', label: 'Negative Pulse (-CLK)', role: 'OUT',
+      desc: 'Normally HIGH (1). Generates a clean LOW (0) falling-edge pulse when triggered.'
     };
 
     // Fixed Voltage jacks
@@ -153,8 +157,10 @@
     const IC_LIBRARY = DLD.IC_LIBRARY;
     const jackValues = {};
     const jackConflicts = {};
+    const jackUnknown = {};
     const icPowered = {};
     const shortCircuits = [];
+    const diagnostics = [];
 
     const parent = {};
     const find = (x) => {
@@ -188,9 +194,13 @@
 
     if (!state.powerOn) {
       Object.keys(jacksRegistry).forEach(id => { jackValues[id] = null; });
-      SOCKET_DEFS.forEach(s => { icPowered[s.id] = { powered: false, hasVcc: false, hasGnd: false }; });
+      SOCKET_DEFS.forEach(s => { icPowered[s.id] = { powered: false, hasVcc: false, hasGnd: false, reversed: false }; });
       return {
-        simResult: { jackValues, jackConflicts, ledStates: [0, 0, 0, 0, 0, 0, 0, 0], icPowered, shortCircuits },
+        simResult: {
+          jackValues, jackConflicts, jackUnknown,
+          ledStates: [0, 0, 0, 0, 0, 0, 0, 0],
+          icPowered, shortCircuits, diagnostics, converged: true
+        },
         nextDrivers: {}
       };
     }
@@ -206,7 +216,7 @@
     fixedDrivers['PULSE_POS'] = state.pulsePos;
     fixedDrivers['PULSE_NEG'] = state.pulseNeg;
 
-    // Seed from previous tick so bistable NOR/NAND SR latches hold their Q/Q̄ state
+    // Seed from previous tick so bistable NOR/NAND SR latches hold their Q/Q' state
     let icOutDrivers = { ...(lastIcOutDrivers || {}) };
     let netVal = {};
     let netConflict = {};
@@ -220,10 +230,14 @@
       }
     });
 
-    const seqSnapshot = {};
-    Object.keys(state.icMemory).forEach(k => { seqSnapshot[k] = { ...state.icMemory[k] }; });
+    const workMem = {};
+    Object.keys(state.icMemory).forEach(k => { workMem[k] = { ...state.icMemory[k] }; });
 
-    for (let iter = 0; iter < 12; iter++) {
+    const MAX_ITERS = 16;
+    let converged = false;
+    const oscillatingJacks = new Set();
+
+    for (let iter = 0; iter < MAX_ITERS; iter++) {
       netVal = {};
       netConflict = {};
 
@@ -247,71 +261,154 @@
       SOCKET_DEFS.forEach(s => {
         const icId = state.sockets[s.id];
         if (!icId || !IC_LIBRARY[icId]) {
-          icPowered[s.id] = { powered: false, hasVcc: false, hasGnd: false };
+          icPowered[s.id] = { powered: false, hasVcc: false, hasGnd: false, reversed: false };
           return;
         }
         const ic = IC_LIBRARY[icId];
         const vccVal = netVal[find(`${s.id}_P${ic.vccPin}`)];
         const gndVal = netVal[find(`${s.id}_P${ic.gndPin}`)];
-        const hasVcc = (vccVal === 1), hasGnd = (gndVal === 0), powered = hasVcc && hasGnd;
-        icPowered[s.id] = { powered, hasVcc, hasGnd };
+        const hasVcc = (vccVal === 1);
+        const hasGnd = (gndVal === 0);
+        const reversed = (vccVal === 0 || gndVal === 1);
+        const powered = hasVcc && hasGnd;
+        icPowered[s.id] = { powered, hasVcc, hasGnd, reversed };
         if (!powered) return;
 
         const readPin = (pNum) => (netVal[find(`${s.id}_P${pNum}`)] === 1 ? 1 : 0);
         const readRaw = (pNum) => netVal[find(`${s.id}_P${pNum}`)];
 
-        const memCopy = ic.sequential ? { ...seqSnapshot[s.id] } : null;
-        const outs = ic.eval(readPin, readRaw, memCopy);
-        if (ic.sequential && iter === 11) state.icMemory[s.id] = memCopy;
+        const memRef = ic.sequential ? workMem[s.id] : null;
+        const outs = ic.eval(readPin, readRaw, memRef);
 
         Object.keys(outs).forEach(pStr => {
           const jId = `${s.id}_P${pStr}`;
           nextIcOut[jId] = outs[pStr];
-          if (icOutDrivers[jId] !== outs[pStr]) changed = true;
+          if (icOutDrivers[jId] !== outs[pStr]) {
+            changed = true;
+            if (iter >= MAX_ITERS - 4) oscillatingJacks.add(jId);
+          }
         });
       });
 
       if (!changed && iter > 0) {
-        SOCKET_DEFS.forEach(s => {
-          const icId = state.sockets[s.id];
-          if (icId && IC_LIBRARY[icId] && IC_LIBRARY[icId].sequential && icPowered[s.id]?.powered) {
-            const ic = IC_LIBRARY[icId];
-            const readPin = (pNum) => (netVal[find(`${s.id}_P${pNum}`)] === 1 ? 1 : 0);
-            const readRaw = (pNum) => netVal[find(`${s.id}_P${pNum}`)];
-            const memCopy = { ...seqSnapshot[s.id] };
-            ic.eval(readPin, readRaw, memCopy);
-            state.icMemory[s.id] = memCopy;
-          }
-        });
+        converged = true;
         icOutDrivers = nextIcOut;
         break;
       }
       icOutDrivers = nextIcOut;
     }
 
+    // Commit updated sequential memory for all powered sequential ICs
+    SOCKET_DEFS.forEach(s => {
+      const icId = state.sockets[s.id];
+      if (icId && IC_LIBRARY[icId] && IC_LIBRARY[icId].sequential && icPowered[s.id] && icPowered[s.id].powered && workMem[s.id]) {
+        state.icMemory[s.id] = workMem[s.id];
+      }
+    });
+
+    // Build final jack states and diagnostics
     Object.keys(nets).forEach(root => {
       let saw0 = false, saw1 = false;
+      let hasOsc = false;
       const members = nets[root];
       members.forEach(id => {
         if (id in fixedDrivers) { if (fixedDrivers[id] === 1) saw1 = true; else saw0 = true; }
         if (id in icOutDrivers) { if (icOutDrivers[id] === 1) saw1 = true; else saw0 = true; }
+        if (!converged && oscillatingJacks.has(id)) hasOsc = true;
       });
       const conflict = saw0 && saw1;
-      const val = conflict ? null : (saw1 ? 1 : (saw0 ? 0 : null));
-      if (conflict) shortCircuits.push(`Bus contention / short on net (${members.slice(0, 2).join(' ↔ ')})`);
+      const val = conflict ? null : (hasOsc ? 'X' : (saw1 ? 1 : (saw0 ? 0 : null)));
+      if (conflict) {
+        const msg = `Short circuit / bus contention on net (${members.slice(0, 2).join(' <-> ')})`;
+        shortCircuits.push(msg);
+        diagnostics.push({ level: 'error', code: 'SHORT', message: msg });
+      }
+      if (hasOsc) {
+        diagnostics.push({
+          level: 'warning',
+          code: 'OSCILLATION',
+          message: `Unstable feedback oscillation (UNKNOWN X) detected on ${members[0]}`
+        });
+      }
       members.forEach(id => {
         jackValues[id] = val;
         if (conflict) jackConflicts[id] = true;
+        if (hasOsc) jackUnknown[id] = true;
       });
+    });
+
+    // Power & floating-input diagnostics for installed ICs
+    SOCKET_DEFS.forEach(s => {
+      const icId = state.sockets[s.id];
+      if (!icId || !IC_LIBRARY[icId]) return;
+      const ic = IC_LIBRARY[icId];
+      const pwr = icPowered[s.id];
+      if (pwr.reversed) {
+        diagnostics.push({
+          level: 'error',
+          code: 'POLARITY',
+          message: `${ic.id} in ${s.id}: Reversed power polarity detected on VCC (Pin ${ic.vccPin}) or GND (Pin ${ic.gndPin})`
+        });
+      } else if (!pwr.powered) {
+        const missing = [];
+        if (!pwr.hasVcc) missing.push(`VCC Pin ${ic.vccPin}`);
+        if (!pwr.hasGnd) missing.push(`GND Pin ${ic.gndPin}`);
+        diagnostics.push({
+          level: 'warning',
+          code: 'UNPOWERED',
+          message: `${ic.id} in ${s.id} is unpowered - connect ${missing.join(' and ')}`
+        });
+      }
     });
 
     const ledStates = [];
     for (let i = 0; i < 8; i++) ledStates[i] = jackValues['LED_' + i] === 1 ? 1 : 0;
 
     return {
-      simResult: { jackValues, jackConflicts, ledStates, icPowered, shortCircuits },
+      simResult: {
+        jackValues, jackConflicts, jackUnknown, ledStates,
+        icPowered, shortCircuits, diagnostics, converged
+      },
       nextDrivers: { ...icOutDrivers }
     };
+  }
+
+  /**
+   * Pure combinational truth-table sweep on a cloned state without mutating live UI state.
+   * inputSwitches: array of switch indices e.g. [0, 1] (MSB first or LSB first as specified)
+   * outputLeds: array of LED indices e.g. [0, 1]
+   */
+  function sweepCombinationalTruthTable(baseState, inputSwitches, outputLeds) {
+    const clone = {
+      ...baseState,
+      powerOn: true,
+      switches: [...baseState.switches],
+      fixedVolt: [...baseState.fixedVolt],
+      pulsePos: 0,
+      pulseNeg: 1,
+      sockets: { ...baseState.sockets },
+      icMemory: {},
+      wires: baseState.wires.map(w => ({ ...w }))
+    };
+    const jacks = buildJackRegistry(clone);
+    const n = inputSwitches.length;
+    const totalRows = 1 << n;
+    const rows = [];
+    let drivers = {};
+
+    for (let mask = 0; mask < totalRows; mask++) {
+      const inBits = [];
+      for (let b = 0; b < n; b++) {
+        const bit = (mask >> (n - 1 - b)) & 1;
+        inBits.push(bit);
+        clone.switches[inputSwitches[b]] = bit;
+      }
+      const res = runSimulation(clone, jacks, drivers);
+      drivers = res.nextDrivers;
+      const outBits = outputLeds.map(ledIdx => res.simResult.ledStates[ledIdx]);
+      rows.push({ inputs: inBits, outputs: outBits, hasShort: res.simResult.shortCircuits.length > 0 });
+    }
+    return rows;
   }
 
   DLD.WIRE_COLORS = WIRE_COLORS;
@@ -319,4 +416,5 @@
   DLD.createInitialState = createInitialState;
   DLD.buildJackRegistry = buildJackRegistry;
   DLD.runSimulation = runSimulation;
+  DLD.sweepCombinationalTruthTable = sweepCombinationalTruthTable;
 })(typeof window !== 'undefined' ? (window.DLDLab = window.DLDLab || {}) : (globalThis.DLDLab = globalThis.DLDLab || {}));

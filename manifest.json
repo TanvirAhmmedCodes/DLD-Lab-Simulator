@@ -1,14 +1,14 @@
 {
   "name": "DLD Lab Simulator 3D - ISET Model 800A",
   "short_name": "DLD Lab 3D",
-  "description": "Realistic 3D Digital Logic Design (DLD) Lab Simulator modeled after the ISET Model 800A Logic Gate Trainer Kit. Created by MD Tanvir Ahmmed, CSE Department, Bangladesh University of Business and Technology (BUBT).",
+  "description": "Production-grade 3D Digital Logic Design (DLD) Laboratory Simulator modeled after the ISET Model 800A Logic Gate Trainer Kit with 34 datasheet-accurate 74xx ICs, 53 interactive lab experiments, auto truth-table verification, Boolean evaluator, and K-Map solver. Created, Developed and Maintained by MD Tanvir Ahmmed, CSE Department, BUBT.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#0b0f17",
   "theme_color": "#0f172a",
-  "categories": ["education", "utilities"],
+  "categories": ["education", "utilities", "productivity"],
   "icons": [
     {
       "src": "./icons/icon-192.png",

@@ -1,7 +1,7 @@
 /**
  * DLD Lab Simulator 3D - ISET Model 800A
  * Photorealistic 3D SVG Board, Components & Jumper Wire Renderer
- * Author: MD Tanvir Ahmmed (CSE Department, BUBT)
+ * Created, Developed and Maintained by MD Tanvir Ahmmed (CSE Department, BUBT)
  */
 (function (DLD) {
   'use strict';
@@ -27,11 +27,11 @@
     return { x: res.x, y: res.y };
   }
 
-  function wirePath(x1, y1, x2, y2) {
+  function wirePath(x1, y1, x2, y2, sagOffset = 0) {
     const dx = x2 - x1;
     const dy = y2 - y1;
     const dist = Math.hypot(dx, dy);
-    const sag = Math.min(82, Math.max(24, dist * 0.22));
+    const sag = Math.min(90, Math.max(24, dist * 0.22)) + sagOffset;
     const mx = (x1 + x2) / 2;
     const my = (y1 + y2) / 2 + sag;
     return `M ${x1} ${y1} Q ${mx} ${my} ${x2} ${y2}`;
@@ -100,6 +100,7 @@
 
   function renderStaticChassis() {
     const g = document.getElementById('layer-chassis');
+    if (!g) return;
     g.innerHTML = '';
 
     // 3D Extruded Bottom Metal Case Wall
@@ -162,6 +163,7 @@
 
   function renderControls(state, simResult, handlers) {
     const g = document.getElementById('layer-controls');
+    if (!g) return;
     g.innerHTML = '';
 
     // 1. 8-Bit LEDs + Axial Resistors
@@ -249,6 +251,7 @@
   function renderICs(state, simResult, handlers) {
     const { SOCKET_DEFS, IC_LIBRARY } = DLD;
     const g = document.getElementById('layer-ics');
+    if (!g) return;
     g.innerHTML = '';
 
     SOCKET_DEFS.forEach(s => {
@@ -327,7 +330,7 @@
         }, '+ Insert IC'));
         g.appendChild(emptyG);
       } else {
-        const pwr = simResult.icPowered[s.id] || { powered: false, hasVcc: false, hasGnd: false };
+        const pwr = simResult.icPowered[s.id] || { powered: false, hasVcc: false, hasGnd: false, reversed: false };
         const isSelected = state.selectedSocketId === s.id;
         const icG = svgEl('g', { class: `ic-body-group ${isSelected ? 'ic-selected' : ''}`, filter: 'url(#chipShadow)' });
         icG.addEventListener('click', () => handlers.onICClick(s.id));
@@ -364,7 +367,7 @@
           fill: '#94a3b8', 'font-size': s.compact ? 8 : 9, 'font-weight': 600, 'font-family': 'Inter', 'letter-spacing': '0.5'
         }, ic.short));
 
-        const statusColor = !state.powerOn ? '#475569' : (pwr.powered ? '#22c55e' : '#f59e0b');
+        const statusColor = !state.powerOn ? '#475569' : (pwr.reversed ? '#ef4444' : (pwr.powered ? '#22c55e' : '#f59e0b'));
         icG.appendChild(svgEl('circle', {
           cx: chipX + chipW - 10, cy: chipY + 8, r: 3.8,
           fill: statusColor, stroke: '#0f172a', 'stroke-width': 1
@@ -378,11 +381,13 @@
   function renderJacks(state, jacksRegistry, simResult, activeWireStart, handlers) {
     const { IC_LIBRARY } = DLD;
     const g = document.getElementById('layer-jacks');
+    if (!g) return;
     g.innerHTML = '';
 
     Object.values(jacksRegistry).forEach(j => {
       const val = simResult.jackValues[j.id];
       const conflict = !!simResult.jackConflicts[j.id];
+      const unknown = !!(simResult.jackUnknown && simResult.jackUnknown[j.id]);
       const isStart = activeWireStart === j.id;
 
       const jg = svgEl('g', {
@@ -401,16 +406,17 @@
       else if (j.type === 'GND') { outerFill = 'url(#socketBlack)'; ringStroke = '#94a3b8'; rOuter = 11.2; }
       else if (j.type === 'IC_PIN' && state.sockets[j.socketId]) {
         const ic = IC_LIBRARY[state.sockets[j.socketId]];
-        const role = ic.pins[j.pinNum]?.role;
+        const role = ic.pins[j.pinNum] ? ic.pins[j.pinNum].role : 'NC';
         if (role === 'VCC') ringStroke = '#f87171';
         else if (role === 'GND') ringStroke = '#94a3b8';
         else if (role === 'OUT') ringStroke = '#38bdf8';
+        else if (role === 'CLK') ringStroke = '#fbbf24';
       }
 
       jg.appendChild(svgEl('circle', {
         class: 'jack-ring',
         cx: j.x, cy: j.y, r: rOuter,
-        fill: outerFill, stroke: conflict ? '#ef4444' : ringStroke, 'stroke-width': conflict ? 2.6 : 1.5
+        fill: outerFill, stroke: conflict ? '#ef4444' : (unknown ? '#a855f7' : ringStroke), 'stroke-width': conflict ? 2.6 : 1.5
       }));
 
       jg.appendChild(svgEl('circle', { cx: j.x, cy: j.y, r: 6.2, fill: '#0b0d12', stroke: '#cbd5e1', 'stroke-width': 1 }));
@@ -419,6 +425,8 @@
       if (state.powerOn) {
         if (conflict) {
           jg.appendChild(svgEl('circle', { cx: j.x, cy: j.y, r: 3.6, fill: '#ef4444', class: 'short-blink' }));
+        } else if (unknown || val === 'X') {
+          jg.appendChild(svgEl('circle', { cx: j.x, cy: j.y, r: 3.2, fill: '#c084fc', class: 'short-blink' }));
         } else if (val === 1) {
           jg.appendChild(svgEl('circle', { cx: j.x, cy: j.y, r: 2.8, fill: '#22c55e' }));
         } else if (val === 0) {
@@ -437,14 +445,16 @@
 
   function renderWires(state, jacksRegistry, simResult, handlers) {
     const g = document.getElementById('layer-wires');
+    if (!g) return;
     g.innerHTML = '';
 
-    state.wires.forEach(w => {
+    state.wires.forEach((w, idx) => {
       const j1 = jacksRegistry[w.from];
       const j2 = jacksRegistry[w.to];
       if (!j1 || !j2) return;
 
-      const d = wirePath(j1.x, j1.y, j2.x, j2.y);
+      const sagOffset = ((idx % 3) - 1) * 5;
+      const d = wirePath(j1.x, j1.y, j2.x, j2.y, sagOffset);
       const isSel = state.selectedWireId === w.id;
       const isConflict = simResult.jackConflicts[w.from] || simResult.jackConflicts[w.to];
       const isHigh = state.powerOn && !isConflict && (simResult.jackValues[w.from] === 1 || simResult.jackValues[w.to] === 1);
@@ -505,6 +515,7 @@
 
   function renderPreviewWire(activeWireStart, jacksRegistry, pointerPosSvg, color) {
     const g = document.getElementById('layer-preview');
+    if (!g) return;
     g.innerHTML = '';
     if (!activeWireStart || !jacksRegistry[activeWireStart]) return;
     const j1 = jacksRegistry[activeWireStart];
