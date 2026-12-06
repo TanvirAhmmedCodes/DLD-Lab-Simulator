@@ -13,7 +13,7 @@ A production-grade, zero-build-step, photorealistic **3D Digital Logic Design (D
 - **Faithful 3D ISET Model 800A Hardware Replica**
   - Cobalt-blue 3D extruded metal chassis on a warm wooden lab workbench with instant toggle between **3D Desk Perspective** and **Flat 2D Precision View** (`3`).
   - Authentic front-panel layout: **8-Bit LED Output** (`L0-L7` sockets, 3D glowing red dome LEDs, and axial carbon-film resistors), **5 VOLT (+VCC)** red binding posts, **GND (0V)** black binding posts, **POWER** switch + indicator LED, **Positive (+PULSE) & Negative (-PULSE) Pulse Switches**, **Fixed Voltage (+5V / 0V)** switches, **8-Bit Data Switches (`SW0-SW7`)**, and **7 DIP IC Sockets (`S1-S7`)**.
-- **58 Verified Undergraduate DLD Lab Experiments**
+- **59 Verified Undergraduate DLD Lab Experiments**
   - Complete coverage of Basic & Universal Gates, SR / D / T Latches, D / JK / T / Master-Slave Flip-Flops, Flip-Flop Conversions (JK-to-D, D-to-T), MUX/DEMUX, Decoders, Encoders, Adders/Subtractors, 4-Bit Adder-Subtractor, 1-Bit ALU, Ripple/Synchronous/Up-Down/Mod-6/Decade/Ring/Johnson Counters, SIPO & Universal Shift Registers, Magnitude Comparator, Even/Odd Parity, and Binary-Gray Code Converters.
   - Every experiment includes **Objective, Theory, Boolean Equations, Step-by-Step Procedure, Wiring Notes, Common Mistakes, Real-World Applications**, and **1-Click Automated Truth Table / Sequential Verification** with persistent progress tracking.
 - **34 Datasheet-Accurate 74xx TTL ICs**
@@ -54,7 +54,7 @@ DLD-Lab-Simulator/
 └── js/
     ├── ic-library.js      # 34 datasheet-accurate 74xx IC definitions & logic evaluators
     ├── simulator.js       # Board geometry, jack registry & 5-state simulation engine
-    ├── experiments.js     # 58 complete undergraduate DLD experiments & verification specs
+    ├── experiments.js     # 59 complete undergraduate DLD experiments & verification specs
     ├── presets.js         # Compatibility bridge exposing LAB_PRESETS
     ├── logic-tools.js     # Boolean parser, K-Map solver, auto-verifier & PNG exporter
     ├── board-renderer.js  # Photorealistic 3D SVG ISET 800A board & jumper wire renderer
@@ -104,15 +104,15 @@ DLD-Lab-Simulator/
 
 ---
 
-## Experiment Catalog (58 Built-In Labs)
+## Experiment Catalog (59 Built-In Labs)
 
 - **Logic Gates (`EXP-01` to `EXP-06`)**: AND + NAND Comparison, NOR + OR + NOT, XOR & XNOR, Universal NAND-Only Implementation, Universal NOR-Only Implementation, 3-Input Majority Voter (`7400` + `7410`).
-- **Latches & Flip-Flops (`EXP-07` to `EXP-21`)**: NOR SR Latch (`7402`), Active-LOW NAND SR Latch (`7400`), Clocked SR Latch (`7400`), Gate-Level D Latch (`7400` + `7404`), Quad Bistable D Latch (`7475`), T Latch / Toggle Element (`7473`), Positive Edge-Triggered D Flip-Flop (`7474`), Negative Edge-Triggered D Flip-Flop (`7474` + `7404`), Gate-Level 6-NAND Edge-Triggered D Flip-Flop (`7400` + `7410`), Gate-Level Master-Slave JK Flip-Flop (`7410` + `7400` + `7404`), Negative Edge-Triggered JK Flip-Flop (`7476`), T Flip-Flop (`74112`), Master-Slave D Flip-Flop (`7475` + `7404`), JK-to-D Conversion (`7476` + `7404`), D-to-T Conversion (`7474` + `7486`).
-- **Multiplexers & Demultiplexers (`EXP-22` to `EXP-27`)**: 2:1 MUX (`74157`), 4:1 MUX (`74153`), 8:1 MUX (`74151`), 1:4 DEMUX (`74155`), 1:8 DEMUX (`74138`), Boolean Function Implementation Using 8:1 MUX.
-- **Encoders & Decoders (`EXP-28` to `EXP-34`)**: 2-to-4 Decoder (`74139`), 3-to-8 Decoder (`74138`), Cascaded 4-to-16 Decoder (`2x 74138`), 8-to-3 Octal-to-Binary Encoder (`2x 7432`), 8-to-3 Priority Encoder (`74148`), BCD-to-Decimal Decoder (`7442`), BCD-to-7-Segment Decoder (`7447` + Live Display).
-- **Arithmetic Circuits & ALU (`EXP-35` to `EXP-43`)**: Half Adder, Gate-Level Full Adder, 3x8 Decoder Full Adder, Half Subtractor, Gate-Level Full Subtractor, 3x8 Decoder Full Subtractor, 4-Bit Binary Parallel Adder (`74283`), 4-Bit Binary Adder-Subtractor (`74283` + `7486`), 1-Bit 4-Function ALU (`74153` + Gates).
-- **Counters & Shift Registers (`EXP-44` to `EXP-53`)**: 4-Bit Asynchronous Ripple Up Counter (`2x 7476`), 4-Bit Synchronous Binary Up Counter (`74161`), 4-Bit Synchronous Up/Down Counter (`74193`), Mod-6 Asynchronous Counter (`2x 7476` + `7400`), Mod-5 Counter (`7490` CKB), BCD Mod-10 Decade Counter (`7490`), 4-Bit Ring Counter (`2x 7474`), 4-Bit Johnson Counter (`2x 7474`), 8-Bit SIPO Shift Register (`74164`), 4-Bit Universal Shift Register (`74194` SISO/SIPO/PISO/PIPO).
-- **Code Converters, Parity & Comparators (`EXP-54` to `EXP-57`)**: 4-Bit Magnitude Comparator (`7485`), 4-Bit Even/Odd Parity Generator & Checker (`7486`), 4-Bit Binary-to-Gray Code Converter (`7486`), 4-Bit Gray-to-Binary Code Converter (`7486`).
+- **Latches & Flip-Flops (`EXP-07` to `EXP-22`)**: NOR SR Latch (`7402`), Active-LOW NAND SR Latch (`7400`), Clocked SR Latch (`7400`), Gate-Level D Latch (`7400` + `7404`), Quad Bistable D Latch (`7475`), T Latch / Toggle Element (`7473`), Positive Edge-Triggered D Flip-Flop (`7474`), Negative Edge-Triggered D Flip-Flop (`7474` + `7404`), Gate-Level 6-NAND Edge-Triggered D Flip-Flop (`7400` + `7410`), Gate-Level Master-Slave JK Flip-Flop (`7410` + `7400` + `7404`), Negative Edge-Triggered JK Flip-Flop (`7476`), T Flip-Flop (`74112`), Master-Slave D Flip-Flop (`7475` + `7404`), JK-to-D Conversion (`7476` + `7404`), D-to-T Conversion (`7474` + `7486`), SR Latch / Flip-Flop Using D Flip-Flop (`7474` + `7404` + `7408` + `7432`).
+- **Multiplexers & Demultiplexers (`EXP-23` to `EXP-28`)**: 2:1 MUX (`74157`), 4:1 MUX (`74153`), 8:1 MUX (`74151`), 1:4 DEMUX (`74155`), 1:8 DEMUX (`74138`), Boolean Function Implementation Using 8:1 MUX.
+- **Encoders & Decoders (`EXP-29` to `EXP-35`)**: 2-to-4 Decoder (`74139`), 3-to-8 Decoder (`74138`), Cascaded 4-to-16 Decoder (`2x 74138`), 8-to-3 Octal-to-Binary Encoder (`2x 7432`), 8-to-3 Priority Encoder (`74148`), BCD-to-Decimal Decoder (`7442`), BCD-to-7-Segment Decoder (`7447` + Live Display).
+- **Arithmetic Circuits & ALU (`EXP-36` to `EXP-44`)**: Half Adder, Gate-Level Full Adder, 3x8 Decoder Full Adder, Half Subtractor, Gate-Level Full Subtractor, 3x8 Decoder Full Subtractor, 4-Bit Binary Parallel Adder (`74283`), 4-Bit Binary Adder-Subtractor (`74283` + `7486`), 1-Bit 4-Function ALU (`74153` + Gates).
+- **Counters & Shift Registers (`EXP-45` to `EXP-54`)**: 4-Bit Asynchronous Ripple Up Counter (`2x 7476`), 4-Bit Synchronous Binary Up Counter (`74161`), 4-Bit Synchronous Up/Down Counter (`74193`), Mod-6 Asynchronous Counter (`2x 7476` + `7400`), Mod-5 Counter (`7490` CKB), BCD Mod-10 Decade Counter (`7490`), 4-Bit Ring Counter (`2x 7474`), 4-Bit Johnson Counter (`2x 7474`), 8-Bit SIPO Shift Register (`74164`), 4-Bit Universal Shift Register (`74194` SISO/SIPO/PISO/PIPO).
+- **Code Converters, Parity & Comparators (`EXP-55` to `EXP-58`)**: 4-Bit Magnitude Comparator (`7485`), 4-Bit Even/Odd Parity Generator & Checker (`7486`), 4-Bit Binary-to-Gray Code Converter (`7486`), 4-Bit Gray-to-Binary Code Converter (`7486`).
 - **Free Design (`LAB-00`)**: Blank ISET 800A Trainer Board.
 
 ---
